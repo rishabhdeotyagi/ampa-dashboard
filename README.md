@@ -1,41 +1,55 @@
 # AMPA Health — Admin Portal
 
-A role-based healthcare administration dashboard built with React. Designed to mirror the architecture and UX patterns of a real HIPAA-compliant admin portal, with clean separation of concerns, custom hooks, and a component-driven structure.
+A role-based healthcare administration dashboard built with React. This project is a portfolio demonstration of architecture and UX patterns applied in a real HIPAA-compliant admin portal I built professionally at 23 Ventures.
 
-**[Live Demo →](https://ampa-dashboard.vercel.app)** &nbsp;|&nbsp; Built by [Rishabh Deo Tyagi](https://github.com/rishabhdeotyagi)
+**[Live Demo →](https://ampa-dashboard-sigma.vercel.app)** &nbsp;|&nbsp; **[Portfolio](https://github.com/rishabhdeotyagi)**
+
+> **Note:** All patient, user, and organisation data shown is entirely fictional and for demonstration purposes only. No real patient information is represented.
 
 ---
 
-## Overview
+## Background
 
-This project demonstrates how a multi-role admin portal for a healthcare SaaS product might be structured in React — covering role-based access control (RBAC), reusable component architecture, custom hooks for business logic, and a clean, minimal UI suited to clinical environments.
-
-It is based on patterns I applied while building a production HIPAA-compliant healthcare application at 23 Ventures.
+At [23 Ventures](https://23ventures.com), I independently built the AMPA Healthcare Admin Portal — a production React JS application with role-based access control, secure API integrations, and HIPAA-compliant data handling. This repository demonstrates the same architectural patterns in a public, portfolio-safe format.
 
 ---
 
 ## Features
 
-- **Role-Based Access Control** — Three roles (Admin, Manager, Viewer) each expose a different subset of navigation and data. Access is enforced at the routing level, mirroring server-side RBAC.
+- **Role-Based Access Control (RBAC)** — Three roles (Admin, Manager, Viewer) each expose a different subset of navigation and data. Access is enforced at the routing level, mirroring server-side RBAC in the production system.
 - **Patient Management** — Searchable, filterable patient table with live query filtering via a custom `usePatientFilter` hook.
-- **KPI Dashboard** — At-a-glance stat cards and a custom SVG sparkline chart (no external charting library).
+- **KPI Dashboard** — At-a-glance stat cards with delta indicators and a custom SVG sparkline chart built without an external charting library.
 - **User & Organisation Management** — Admin-only views for managing users, roles, and linked healthcare organisations.
-- **Reports** — Downloadable report listings (PDF/CSV), scoped by role.
+- **Reports** — Role-scoped downloadable report listings (PDF/CSV).
 - **Settings** — Organisation-level configuration panel.
+
+---
+
+## Demo
+
+**[https://ampa-dashboard-sigma.vercel.app](https://ampa-dashboard-sigma.vercel.app)**
+
+No credentials required. Select a role on the login screen to explore access differences:
+
+| Role    | Pages Available                                             |
+| ------- | ----------------------------------------------------------- |
+| Admin   | Overview, Patients, Users, Organizations, Reports, Settings |
+| Manager | Overview, Patients, Reports                                 |
+| Viewer  | Overview, Patients                                          |
 
 ---
 
 ## Tech Stack
 
-| Layer | Choice | Reason |
-|---|---|---|
-| UI framework | React 18 | Component model, hooks, ecosystem |
-| State | `useState` / `useEffect` | Scoped local state; Redux would be added for shared async state in production |
-| Custom logic | Custom hooks (`usePatientFilter`) | Keeps views as pure presentational components |
-| Styling | Inline styles with shared style objects | Zero build-step dependency; CSS modules or Tailwind in production |
-| Charts | Custom SVG | Avoids chart library overhead for a single sparkline |
-| Fonts | Google Fonts (DM Sans + Playfair Display) | Clean, professional typographic pairing |
-| Deployment | Vercel | Automatic deploys from `main` branch |
+| Layer        | Choice                                    | Reason                                                                            |
+| ------------ | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| UI Framework | React 18                                  | Component model, hooks, ecosystem                                                 |
+| State        | `useState` / `useEffect`                  | Scoped local state; Redux would be added for shared async state in production     |
+| Custom Logic | Custom hooks (`usePatientFilter`)         | Keeps views as pure presentational components, logic independently testable       |
+| Styling      | Inline styles with shared style objects   | Zero build-step dependency; CSS modules or Tailwind in production                 |
+| Charts       | Custom SVG                                | Avoids chart library overhead for a single sparkline; handles flat-data edge case |
+| Fonts        | Google Fonts (DM Sans + Playfair Display) | Clean, professional typographic pairing suited to clinical environments           |
+| Deployment   | Vercel                                    | Automatic deploys from `main` branch                                              |
 
 ---
 
@@ -43,22 +57,24 @@ It is based on patterns I applied while building a production HIPAA-compliant he
 
 ```
 src/
-├── App.jsx              # Root component — auth state, layout shell, routing
+├── index.js                     # CRA entry point
+├── App.jsx                      # Auth state, layout shell, route rendering
 ├── constants/
-│   └── index.js         # Role config, nav map, mock data, badge styles
+│   └── index.js                 # Role config, nav map, mock data, badge styles
 ├── components/
-│   └── index.jsx        # Shared UI: StatusBadge, Sparkline, Card, PageHeader, TableHeader
+│   └── index.jsx                # Shared UI: StatusBadge, Sparkline, Card, PageHeader, TableHeader
 ├── hooks/
-│   └── usePatientFilter.js  # Search + filter logic, memoised with useMemo
+│   └── usePatientFilter.js      # Search + filter logic, memoised with useMemo
 └── views/
-    └── index.jsx        # Page components: Overview, Patients, Users, Orgs, Reports, Settings
+    └── index.jsx                # Page components: Overview, Patients, Users, Orgs, Reports, Settings
 ```
 
 Each layer has a single responsibility:
-- **`constants/`** — All static config and mock data lives here, not scattered across components.
+
+- **`constants/`** — All static config and mock data in one place, not scattered across components.
 - **`components/`** — Reusable primitives with no business logic.
-- **`hooks/`** — Business logic extracted out of views, independently testable.
-- **`views/`** — Presentational only; receive data via props or hooks.
+- **`hooks/`** — Business logic extracted from views, independently testable.
+- **`views/`** — Presentational only; no direct data fetching.
 
 ---
 
@@ -76,15 +92,7 @@ npm install
 npm start
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
-
-**Demo credentials** — no real auth is required. On the login screen, select a role to explore the access differences:
-
-| Role | Access |
-|---|---|
-| Admin | All pages |
-| Manager | Overview, Patients, Reports |
-| Viewer | Overview, Patients |
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
@@ -92,37 +100,37 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ### RBAC Design
 
-The `ROLE_NAV` map in `constants/index.js` controls which sidebar routes are available per role. The active view is also reset to `Overview` on role change (via `useEffect`) to prevent a lower-privileged role from holding a stale reference to a restricted route. In production, this client-side guard would be paired with server-side access control on every API endpoint.
+The `ROLE_NAV` map in `constants/index.js` controls which sidebar routes are available per role. The active view resets to `Overview` on role change (via `useEffect`) to prevent a lower-privileged role from holding a stale reference to a restricted route. In production, this client-side guard is paired with server-side access control on every API endpoint.
 
-### No External Chart Library
+### Custom SVG Chart
 
-The `Sparkline` component in `components/index.jsx` is a hand-rolled SVG chart. This avoids pulling in Recharts or Chart.js for a single line graph, keeping the bundle lean. It handles edge cases like flat data (zero-range guard) and is fully accessible via `aria-label`.
+The `Sparkline` component in `components/index.jsx` is a hand-rolled SVG line chart. This avoids pulling in Recharts or Chart.js for a single graph, keeping the bundle lean. It includes a zero-range guard for flat data and an `aria-label` for accessibility.
 
 ### Mock Data
 
-All patient, user, and organisation data is entirely fictional and defined in `constants/index.js`. In a real deployment this would be replaced by API calls, with data fetching managed by React Query and sensitive fields encrypted at rest per HIPAA requirements.
+All data is defined in `constants/index.js`. In production this is replaced by Axios API calls, with data fetching managed via React Query and sensitive fields handled per HIPAA requirements.
 
 ---
 
 ## What I Would Add in Production
 
 - **React Query** for server state, caching, and background refetching
-- **Redux Toolkit** for shared auth state and cross-view notifications  
+- **Redux Toolkit** for shared auth state and cross-view notifications
 - **React Router** for deep-linkable routes with route-level access guards
 - **Jest + React Testing Library** unit tests for hooks and components
 - **Storybook** component catalogue
-- **WCAG 2.1 AA** full accessibility audit pass
-- Real auth via JWT with role claims, replacing the demo role picker
+- **WCAG 2.1 AA** full accessibility audit
+- Real JWT-based auth with role claims, replacing the demo role picker
 
 ---
 
-## Related Experience
+## Related Professional Experience
 
-This project was built to complement my professional work on the **AMPA Healthcare Application** at [23 Ventures](https://23ventures.com), where I:
+This project is based on work I did at **23 Ventures** (Jan 2025 – Present), where I:
 
-- Architected an offline-first React Native mobile app with local storage sync
-- Built the production version of this admin portal (React JS + Ant Design) with real RBAC and HIPAA-compliant data handling
-- Integrated secure API layers using Axios and Redux for state management
+- Independently built the production AMPA Admin Portal in React JS + Ant Design with real RBAC, secure API integrations, and HIPAA-compliant data handling
+- Architected an offline-first React Native mobile app with local storage sync and conflict resolution
+- Collaborated with a US-based product team across timezones in an agile, CI/CD workflow
 
 ---
 
